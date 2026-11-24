@@ -31,6 +31,7 @@ class PushNotificationService {
 
   bool _isInitialized = false;
   String? _cachedToken;
+  VoidCallback? onForceLogout;
 
   String? get fcmToken => _cachedToken;
 
@@ -119,6 +120,15 @@ class PushNotificationService {
   }
 
   void _handleForegroundMessage(RemoteMessage message) {
+    // Single-Device Force Logout Signal Catch
+    if (message.data['action'] == 'FORCE_LOGOUT' || message.data['type'] == 'force_logout') {
+      if (kDebugMode) {
+        debugPrint('🚨 [Rider Single-Device Ejection]: FORCE_LOGOUT received from server.');
+      }
+      onForceLogout?.call();
+      return;
+    }
+
     final notification = message.notification;
     final android = message.notification?.android;
 

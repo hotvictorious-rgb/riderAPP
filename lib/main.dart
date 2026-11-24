@@ -17,6 +17,7 @@ void main() async {
   final apiClient = ApiClient(storageService);
   final authProvider = RiderAuthProvider(apiClient, storageService);
   apiClient.onUnauthorizedCallback = () => authProvider.handleUnauthorized();
+  PushNotificationService().onForceLogout = () => authProvider.handleUnauthorized();
 
   // Initialize Firebase Cloud Messaging Push Engine (Fail-safe)
   try {

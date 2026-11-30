@@ -368,7 +368,7 @@ class ActiveDeliveryCard extends StatelessWidget {
                     child: ElevatedButton.icon(
                       onPressed: onPickupAction,
                       icon: const Icon(Icons.store, size: 16),
-                      label: const Text('Enter Merchant Pickup PIN & Start Route'),
+                      label: const Text('Enter Agent Handover PIN & Start Route'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryGold,
                         foregroundColor: Colors.black,

@@ -34,11 +34,11 @@ class _ShopPickupOtpDialogState extends State<ShopPickupOtpDialog> {
   Future<void> _submit() async {
     final pin = _pinController.text.trim();
     if (pin.length != 6) {
-      setState(() => _error = 'Please enter the 6-digit Shop Handover PIN.');
+      setState(() => _error = 'Please enter the 6-digit Agent Handover PIN.');
       return;
     }
     if (_livePhoto == null) {
-      setState(() => _error = 'Mandatory: Live photo of package at merchant counter is required before verifying OTP.');
+      setState(() => _error = 'Mandatory: Live photo of package handed over by Agent is required before verifying OTP.');
       return;
     }
 
@@ -54,7 +54,7 @@ class _ShopPickupOtpDialogState extends State<ShopPickupOtpDialog> {
       } else {
         setState(() {
           _isLoading = false;
-          _error = 'Invalid merchant pickup PIN. Please ask shop staff to check their dashboard.';
+          _error = 'Invalid Agent Handover PIN. Please ask the Hub Agent for the 6-digit Handover OTP.';
         });
       }
     }
@@ -88,7 +88,7 @@ class _ShopPickupOtpDialogState extends State<ShopPickupOtpDialog> {
             const SizedBox(height: 14),
 
             const Text(
-              'Merchant Shop Handover',
+              'Hub Agent Handover',
               style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 4),
@@ -113,7 +113,7 @@ class _ShopPickupOtpDialogState extends State<ShopPickupOtpDialog> {
                 border: Border.all(color: AppColors.surfaceBorder, width: 1.0),
               ),
               child: Text(
-                'Collect package at ${widget.shopName}. Ask merchant staff for their 6-digit Pickup Handover PIN to certify collection.',
+                'Collect package from ${widget.shopName}. Ask the Hub Agent for their 6-digit Handover PIN to certify collection.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, height: 1.4),
               ),
@@ -124,8 +124,8 @@ class _ShopPickupOtpDialogState extends State<ShopPickupOtpDialog> {
             LiveCameraProofCard(
               photo: _livePhoto,
               onPhotoChanged: (f) => setState(() => _livePhoto = f),
-              title: 'Merchant Counter Parcel Snap',
-              hint: 'Snap live photo of package at merchant counter. Live proof permanently protects you from transit damage claims.',
+              title: 'Agent Handover Parcel Snap',
+              hint: 'Snap live photo of package handed over by the Agent. Live proof permanently protects you from transit damage claims.',
               isRequired: true,
             ),
             const SizedBox(height: 16),

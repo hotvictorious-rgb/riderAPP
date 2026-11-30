@@ -97,8 +97,8 @@ class DeliveryAssignmentModel {
     return DeliveryAssignmentModel(
       id: json['id'] as int? ?? 0,
       orderNumber: json['order_number'] as String? ?? '#${json['id']}',
-      shopName: shop?['name'] as String? ?? 'Merchant Shop',
-      shopAddress: shop?['address'] as String? ?? 'Shop Address',
+      shopName: shop?['name'] as String? ?? 'Hub Agent',
+      shopAddress: shop?['address'] as String? ?? 'Hub Address',
       shopPhone: shop?['phone'] as String? ?? '',
       customerName: customer?['name'] as String? ?? 'Customer',
       customerPhone: customer?['phone'] as String? ?? '',

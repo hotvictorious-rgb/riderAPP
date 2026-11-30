@@ -33,11 +33,11 @@ class _VendorReturnOtpDialogState extends State<VendorReturnOtpDialog> {
   Future<void> _submit() async {
     final otp = _otpController.text.trim();
     if (otp.length != 6) {
-      setState(() => _error = 'Please enter the 6-digit Vendor Shop Return PIN.');
+      setState(() => _error = 'Please enter the 6-digit Agent Return PIN.');
       return;
     }
     if (_livePhoto == null) {
-      setState(() => _error = 'Mandatory: Live photo of returned package at merchant counter is required.');
+      setState(() => _error = 'Mandatory: Live photo of returned package handed to Agent is required.');
       return;
     }
 
@@ -54,7 +54,7 @@ class _VendorReturnOtpDialogState extends State<VendorReturnOtpDialog> {
       } else {
         setState(() {
           _isSubmitting = false;
-          _error = 'Vendor shop return PIN invalid or rejected.';
+          _error = 'Agent Return PIN invalid or rejected.';
         });
       }
     }
@@ -86,7 +86,7 @@ class _VendorReturnOtpDialogState extends State<VendorReturnOtpDialog> {
             ),
             const SizedBox(height: 14),
             const Text(
-              'Merchant Return Handover',
+              'Hub Agent Return Handover',
               style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 4),
@@ -103,7 +103,7 @@ class _VendorReturnOtpDialogState extends State<VendorReturnOtpDialog> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Drop-off at ${widget.returnCase.shopName}.\nAsk the merchant for their 6-digit Return Confirmation PIN.',
+              'Drop-off with ${widget.returnCase.shopName}.\nAsk the Hub Agent for their 6-digit Return Confirmation PIN.',
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, height: 1.4),
             ),
@@ -113,8 +113,8 @@ class _VendorReturnOtpDialogState extends State<VendorReturnOtpDialog> {
             LiveCameraProofCard(
               photo: _livePhoto,
               onPhotoChanged: (f) => setState(() => _livePhoto = f),
-              title: 'Merchant Return Counter Snap',
-              hint: 'Snap live picture of parcel placed on merchant counter.',
+              title: 'Agent Return Handover Snap',
+              hint: 'Snap live picture of parcel handed back to the Hub Agent.',
               isRequired: true,
             ),
             const SizedBox(height: 16),

@@ -1,7 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../core/constants/api_endpoints.dart';
-import '../core/constants/app_constants.dart';
 import '../core/network/api_client.dart';
 import '../core/services/firebase_notification_service.dart';
 import '../core/services/push_notification_service.dart';
@@ -237,39 +235,7 @@ class RiderAuthProvider with ChangeNotifier {
   // =========================================================================
 
   Future<bool> login(String loginIdentifier, String password) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      final response = await _apiClient.post(
-        ApiEndpoints.login,
-        data: {
-          'login': loginIdentifier.trim(),
-          'password': password,
-          'terminal': AppConstants.terminalType,
-        },
-      );
-
-      if (response.statusCode == 200 && response.data['token'] != null) {
-        return _processRiderAuthentication(response.data as Map<String, dynamic>);
-      }
-      _errorMessage = 'Invalid courier credentials or unauthorized terminal access.';
-    } catch (e) {
-      if (e is DioException && e.response != null) {
-        final statusCode = e.response?.statusCode;
-        if (statusCode == 401 || statusCode == 403) {
-          _errorMessage = e.response?.data?['message'] ?? 'Invalid courier credentials or unauthorized terminal access.';
-          _isLoading = false;
-          notifyListeners();
-          return false;
-        }
-      }
-      _errorMessage = e.toString().contains('SocketException')
-          ? 'Network connection error. Check your internet connection.'
-          : 'Invalid courier credentials or server unreachable.';
-    }
-
+    _errorMessage = 'Password login is disabled. Please use WhatsApp 1-Tap or SMS OTP.';
     _isLoading = false;
     notifyListeners();
     return false;

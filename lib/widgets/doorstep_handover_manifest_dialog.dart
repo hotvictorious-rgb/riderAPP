@@ -326,7 +326,7 @@ class _DoorstepHandoverManifestDialogState extends State<DoorstepHandoverManifes
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Rejected items will be credited back to customer wallet & scheduled for merchant return.',
+                          'Rejected items will be refunded to customer bank account & scheduled for Hub Agent return.',
                           style: TextStyle(color: AppColors.urgentRed, fontSize: 10.5, fontWeight: FontWeight.w700),
                         ),
                       ),

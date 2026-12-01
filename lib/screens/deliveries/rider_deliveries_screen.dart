@@ -97,6 +97,7 @@ class RiderDeliveriesScreen extends StatelessWidget {
                             builder: (_) => ShopPickupOtpDialog(
                               orderNumber: item.orderNumber,
                               shopName: item.shopName,
+                              manifestItems: item.manifestItems,
                               onVerify: (otp, livePhoto) => deliv.verifyPickupOtp(item.id, otp, livePhoto: livePhoto),
                             ),
                           ).then((success) {

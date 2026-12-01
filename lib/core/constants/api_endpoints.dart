@@ -37,9 +37,11 @@ class ApiEndpoints {
   static const String riderVerifyPickupOtp = '/rider/orders/verify-pickup-otp';
   static const String riderVerifyDeliveryOtp = '/rider/orders/verify-delivery-otp';
   static const String riderDoorstepHandover = '/rider/orders/doorstep-handover';
-  static const String riderVerifyVendorReturnOtp = '/rider/returns/'; // + {caseId}/confirm
+  static String riderConfirmReturn(int caseId) => '/rider/returns/$caseId/confirm';
   static const String riderActiveReturns = '/rider/returns/active';
+  static const String riderEarnings = '/rider/earnings';
   static const String riderDeliveryAttemptFailed = '/rider/orders/delivery-attempt-failed';
+  static String riderLogWaybill(int orderId) => '/rider/orders/$orderId/log-waybill';
 
   // Notification & Device Token Endpoints
   static const String registerDeviceToken = '/rider/device-token';

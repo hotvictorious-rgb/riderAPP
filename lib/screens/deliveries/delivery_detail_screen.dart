@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
@@ -5,6 +6,7 @@ import '../../core/utils/courier_contact_helper.dart';
 import '../../models/delivery_assignment_model.dart';
 import '../../providers/rider_delivery_provider.dart';
 import '../../widgets/doorstep_handover_manifest_dialog.dart';
+import '../../widgets/live_camera_proof_card.dart';
 import '../../widgets/shop_pickup_otp_dialog.dart';
 import '../../widgets/delivery_attempt_failed_dialog.dart';
 
@@ -24,6 +26,90 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
   void initState() {
     super.initState();
     _current = widget.assignment;
+  }
+
+  void _showWaybillDispatchDialog(RiderDeliveryProvider deliv) {
+    final carrierCtrl = TextEditingController();
+    final slipCtrl = TextEditingController();
+    final phoneCtrl = TextEditingController();
+    final parkCtrl = TextEditingController(text: _current.destinationLga);
+    File? waybillPhoto;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: const Text('Log Interstate Waybill', style: TextStyle(color: AppColors.primaryGold, fontWeight: FontWeight.w800)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: carrierCtrl,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: const InputDecoration(labelText: 'Transport Carrier (e.g. AKTC, GIGM) *'),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: slipCtrl,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: const InputDecoration(labelText: 'Waybill Slip / Receipt No *'),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: const InputDecoration(labelText: 'Driver / Park Phone *'),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: parkCtrl,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: const InputDecoration(labelText: 'Destination Park / City'),
+                ),
+                const SizedBox(height: 12),
+                LiveCameraProofCard(
+                  title: 'Waybill Slip Photo (Optional)',
+                  hint: 'Snap waybill receipt for customer tracking',
+                  photo: waybillPhoto,
+                  onPhotoChanged: (file) => setDlgState(() => waybillPhoto = file),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryGold, foregroundColor: Colors.black),
+              onPressed: () async {
+                if (carrierCtrl.text.trim().isEmpty || slipCtrl.text.trim().isEmpty || phoneCtrl.text.trim().isEmpty) {
+                  _showSnack('Carrier, Slip No, and Driver Phone are required.', isSuccess: false);
+                  return;
+                }
+                Navigator.pop(ctx);
+                final ok = await deliv.logWaybillDispatch(
+                  orderId: _current.id,
+                  carrierName: carrierCtrl.text,
+                  slipNumber: slipCtrl.text,
+                  driverPhone: phoneCtrl.text,
+                  destinationPark: parkCtrl.text,
+                  slipPhoto: waybillPhoto,
+                );
+                if (!mounted) return;
+                _showSnack(
+                  ok ? 'Waybill dispatch logged & customer notified!' : (deliv.errorMessage ?? 'Failed to log waybill.'),
+                  isSuccess: ok,
+                );
+                if (ok) Navigator.pop(context);
+              },
+              child: const Text('Submit Waybill'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _showSnack(String msg, {bool isSuccess = true}) {
@@ -136,15 +222,15 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
             _buildMilestoneStepper(isPickup, isEnRoute, hasArrived, isDelivered),
             const SizedBox(height: 14),
 
-            // Origin: Vendor Shop Card
+            // Origin: Agent / Hub Pickup Card
             _buildContactCard(
-              title: 'STEP 1: PICKUP VENDOR SHOP',
+              title: 'STEP 1: AGENT / HUB PICKUP',
               name: _current.shopName,
               address: _current.shopAddress,
               phone: _current.shopPhone,
               icon: Icons.store,
               accentColor: AppColors.primaryGold,
-              pinLabel: isPickup ? 'Shop PIN: ${_current.pickupPin ?? "Required"}' : 'Handover Certified ✓',
+              pinLabel: isPickup ? 'Handover OTP: ${_current.pickupPin ?? "Ask Agent"}' : 'Handover Certified ✓',
             ),
             const SizedBox(height: 14),
 
@@ -234,21 +320,28 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                 height: 48,
                 child: ElevatedButton.icon(
                   onPressed: () async {
+                    final nextItem = _current.manifestItems.isNotEmpty ? _current.manifestItems.first : null;
                     final success = await showDialog<bool>(
                       context: context,
                       builder: (_) => ShopPickupOtpDialog(
                         orderNumber: _current.orderNumber,
                         shopName: _current.shopName,
-                        onVerify: (otp, livePhoto) => deliv.verifyPickupOtp(_current.id, otp, livePhoto: livePhoto),
+                        manifestItems: _current.manifestItems,
+                        onVerify: (otp, livePhoto) => deliv.verifyPickupOtp(
+                          _current.id,
+                          otp,
+                          itemId: nextItem?.orderItemId,
+                          livePhoto: livePhoto,
+                        ),
                       ),
                     );
                     if (success == true) {
-                      _showSnack('Shop Handover Verified! Order is now En Route.');
+                      _showSnack('Agent Handover Verified! Order is now En Route.');
                       if (mounted) setState(() {});
                     }
                   },
                   icon: const Icon(Icons.store, size: 18),
-                  label: const Text('Enter Merchant Pickup PIN & Start Route'),
+                  label: const Text('Enter Agent Handover OTP & Start Route'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryGold,
                     foregroundColor: Colors.black,
@@ -320,6 +413,20 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
+                  onPressed: () => _showWaybillDispatchDialog(deliv),
+                  icon: const Icon(Icons.directions_bus_outlined, size: 18),
+                  label: const Text('Log Interstate Waybill Dispatch'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primaryGold,
+                    side: const BorderSide(color: AppColors.primaryGold),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
                   onPressed: () async {
                     final res = await showDialog<Map<String, dynamic>>(
                       context: context,
@@ -338,7 +445,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                       final maxReached = res['max_attempts_reached'] == true;
                       _showSnack(
                         maxReached
-                            ? 'Max attempts reached! Parcel moved to Returns tab for shop return.'
+                            ? 'Max attempts reached! Parcel moved to Returns tab for Agent/Hub return.'
                             : 'Delivery attempt failure logged. Customer alerted.',
                         isSuccess: !maxReached,
                       );

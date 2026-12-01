@@ -58,9 +58,9 @@ class RiderAuthProvider with ChangeNotifier {
     }
 
     // STRICT ROLE INVARIANT 2: Ensure fleet assignment
-    final fleetCompany = userData['fleet_company'] as String? ?? 'Victorious Express Fleet (Uyo Corridor)';
+    final fleetCompany = userData['fleet_company'] as String? ?? 'Express Dispatch Fleet';
     if (fleetCompany.isEmpty || fleetCompany == 'Unassigned') {
-      _errorMessage = 'Courier account unassigned from dispatch fleet. Contact Victorious logistics management.';
+      _errorMessage = 'Courier account unassigned from dispatch fleet. Contact logistics management.';
       _isLoading = false;
       _isPollingWhatsApp = false;
       notifyListeners();
@@ -79,7 +79,7 @@ class RiderAuthProvider with ChangeNotifier {
     final normalizedUser = Map<String, dynamic>.from(userData);
     normalizedUser['fleet_company'] = fleetCompany;
     normalizedUser['vehicle_type'] = userData['vehicle_type'] ?? 'Dispatch Motorcycle';
-    normalizedUser['license_plate'] = userData['license_plate'] ?? 'AKW-VM-01';
+    normalizedUser['license_plate'] = userData['license_plate'] ?? '--';
 
     _storageService.setToken(token);
     _storageService.setUserData(normalizedUser);

@@ -1,7 +1,7 @@
 import 'package:url_launcher/url_launcher.dart';
 
 class CourierContactHelper {
-  static const String defaultDispatchHotline = '09118949035';
+  static String defaultDispatchHotline = '';
 
   static String sanitizePhone(String phone) {
     return phone.replaceAll(RegExp(r'[^0-9+]'), '').trim();
@@ -43,7 +43,7 @@ class CourierContactHelper {
         ? 'I am the Victorious Market courier arriving for pickup'
         : 'I am your Victorious Market dispatch courier on the way';
     final ref = orderNumber != null ? ' for order #$orderNumber' : '';
-    final message = '$greeting$subject$ref in Uyo.';
+    final message = '$greeting$subject$ref.';
 
     final uri = Uri.parse('https://wa.me/$intl?text=${Uri.encodeComponent(message)}');
     if (await canLaunchUrl(uri)) {
@@ -53,6 +53,8 @@ class CourierContactHelper {
   }
 
   static Future<bool> callDispatchHotline({String? hotline}) async {
-    return await callPhone(hotline ?? defaultDispatchHotline);
+    final target = (hotline ?? defaultDispatchHotline).trim();
+    if (target.isEmpty) return false;
+    return await callPhone(target);
   }
 }

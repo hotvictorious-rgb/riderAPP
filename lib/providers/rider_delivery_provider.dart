@@ -115,7 +115,7 @@ class RiderDeliveryProvider with ChangeNotifier {
     return false;
   }
 
-  Future<bool> verifyPickupOtp(int orderId, String otp, {File? livePhoto}) async {
+  Future<bool> verifyPickupOtp(int orderId, String otp, {int? itemId, File? livePhoto}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -125,14 +125,19 @@ class RiderDeliveryProvider with ChangeNotifier {
       if (livePhoto != null) {
         payload = FormData.fromMap({
           'order_id': orderId,
+          if (itemId != null) 'item_id': itemId,
           'otp': otp.trim(),
-          'proof_photo': await MultipartFile.fromFile(
+          'photo': await MultipartFile.fromFile(
             livePhoto.path,
             filename: 'pickup_${orderId}.jpg',
           ),
         });
       } else {
-        payload = {'order_id': orderId, 'otp': otp.trim()};
+        payload = {
+          'order_id': orderId,
+          if (itemId != null) 'item_id': itemId,
+          'otp': otp.trim(),
+        };
       }
 
       final response = await _apiClient.post(
@@ -171,7 +176,7 @@ class RiderDeliveryProvider with ChangeNotifier {
         payload = FormData.fromMap({
           'order_id': orderId,
           'otp': otp.trim(),
-          'proof_photo': await MultipartFile.fromFile(
+          'photo': await MultipartFile.fromFile(
             livePhoto.path,
             filename: 'delivery_${orderId}.jpg',
           ),
@@ -238,7 +243,7 @@ class RiderDeliveryProvider with ChangeNotifier {
           'manifest_items': jsonEncode(manifestItems),
         };
         if (overallPhoto != null) {
-          map['proof_photo'] = await MultipartFile.fromFile(
+          map['photo'] = await MultipartFile.fromFile(
             overallPhoto.path,
             filename: 'doorstep_${orderId}.jpg',
           );
@@ -308,22 +313,20 @@ class RiderDeliveryProvider with ChangeNotifier {
       dynamic payload;
       if (livePhoto != null) {
         payload = FormData.fromMap({
-          'return_case_id': returnCaseId,
           'otp': otp.trim(),
-          'proof_photo': await MultipartFile.fromFile(
+          'photo': await MultipartFile.fromFile(
             livePhoto.path,
-            filename: 'vendor_return_${returnCaseId}.jpg',
+            filename: 'agent_return_${returnCaseId}.jpg',
           ),
         });
       } else {
         payload = {
-          'return_case_id': returnCaseId,
           'otp': otp.trim(),
         };
       }
 
       final response = await _apiClient.post(
-        ApiEndpoints.riderVerifyVendorReturnOtp,
+        ApiEndpoints.riderConfirmReturn(returnCaseId),
         data: payload,
       );
 
@@ -364,7 +367,7 @@ class RiderDeliveryProvider with ChangeNotifier {
           'order_id': orderId,
           'reason': reason,
           if (notes != null && notes.isNotEmpty) 'notes': notes.trim(),
-          'proof_photo': await MultipartFile.fromFile(
+          'photo': await MultipartFile.fromFile(
             livePhoto.path,
             filename: 'attempt_${orderId}.jpg',
           ),
@@ -416,6 +419,66 @@ class RiderDeliveryProvider with ChangeNotifier {
       notifyListeners();
       return {'success': false, 'message': _errorMessage!};
     }
+  }
+
+  /// Log Interstate Waybill Dispatch (carrier, slip number, driver phone, destination park, optional slip photo)
+  Future<bool> logWaybillDispatch({
+    required int orderId,
+    required String carrierName,
+    required String slipNumber,
+    required String driverPhone,
+    String? destinationPark,
+    File? slipPhoto,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      dynamic payload;
+      if (slipPhoto != null) {
+        payload = FormData.fromMap({
+          'carrier_name': carrierName.trim(),
+          'slip_number': slipNumber.trim(),
+          'driver_phone': driverPhone.trim(),
+          if (destinationPark != null && destinationPark.trim().isNotEmpty) 'destination_park': destinationPark.trim(),
+          'photo': await MultipartFile.fromFile(
+            slipPhoto.path,
+            filename: 'waybill_${orderId}.jpg',
+          ),
+        });
+      } else {
+        payload = {
+          'carrier_name': carrierName.trim(),
+          'slip_number': slipNumber.trim(),
+          'driver_phone': driverPhone.trim(),
+          if (destinationPark != null && destinationPark.trim().isNotEmpty) 'destination_park': destinationPark.trim(),
+        };
+      }
+
+      final response = await _apiClient.post(
+        ApiEndpoints.riderLogWaybill(orderId),
+        data: payload,
+      );
+
+      if (response.statusCode == 200 && _isSuccess(response.data)) {
+        await fetchActiveDeliveries();
+        _isLoading = false;
+        notifyListeners();
+        return true;
+      }
+      _errorMessage = response.data['message'] ?? 'Unable to log waybill dispatch.';
+    } catch (e) {
+      if (e is DioException && e.response != null) {
+        _errorMessage = e.response?.data['message'] ?? 'Failed to log waybill dispatch.';
+      } else {
+        _errorMessage = 'Network connection failed. Could not log waybill.';
+      }
+    }
+
+    _isLoading = false;
+    notifyListeners();
+    return false;
   }
 
   void _updateLocalArrivedStatus(int orderId) {

@@ -205,6 +205,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen> {
                         builder: (_) => ShopPickupOtpDialog(
                           orderNumber: a.orderNumber,
                           shopName: a.shopName,
+                          manifestItems: a.manifestItems,
                           onVerify: (otp, livePhoto) => deliv.verifyPickupOtp(a.id, otp, livePhoto: livePhoto),
                         ),
                       ).then((success) {

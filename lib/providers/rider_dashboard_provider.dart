@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/api_endpoints.dart';
 import '../core/network/api_client.dart';
 import '../core/services/storage_service.dart';
+import '../core/utils/courier_contact_helper.dart';
 import '../models/rider_dashboard_model.dart';
 import '../models/rider_profile_model.dart';
 
@@ -46,6 +47,9 @@ class RiderDashboardProvider with ChangeNotifier {
           _dashboardMetrics = RiderDashboardModel.fromJson(data['operational_telemetry'] as Map<String, dynamic>);
         } else {
           _dashboardMetrics = RiderDashboardModel.fromJson(data);
+        }
+        if (_dashboardMetrics != null && _dashboardMetrics!.supportPhone.isNotEmpty) {
+          CourierContactHelper.defaultDispatchHotline = _dashboardMetrics!.supportPhone;
         }
         _isDutyOnline = _profile?.isOnline ?? (_dashboardMetrics?.shiftStatus == 'ON_DUTY');
         await _storageService.setDutyOnline(_isDutyOnline);

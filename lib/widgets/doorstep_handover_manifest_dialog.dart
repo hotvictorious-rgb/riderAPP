@@ -48,15 +48,7 @@ class _DoorstepHandoverManifestDialogState extends State<DoorstepHandoverManifes
               ))
           .toList();
     } else {
-      _manifest = [
-        OrderItemManifestModel(
-          orderItemId: widget.assignment.id,
-          productName: widget.assignment.itemsSummary,
-          orderedQuantity: widget.assignment.itemsCount,
-          acceptedQuantity: widget.assignment.itemsCount,
-          rejectedQuantity: 0,
-        ),
-      ];
+      _manifest = [];
     }
   }
 
@@ -443,6 +435,13 @@ class _DoorstepHandoverManifestDialogState extends State<DoorstepHandoverManifes
               ),
             ],
           ),
+          if (item.assignedSerials.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Locked ${item.identifierLabel}: ${item.assignedSerials.join(', ')}',
+              style: const TextStyle(color: AppColors.primaryGold, fontSize: 11, fontWeight: FontWeight.w700),
+            ),
+          ],
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

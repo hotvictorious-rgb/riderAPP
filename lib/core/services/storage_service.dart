@@ -1,28 +1,64 @@
 // lib/core/services/storage_service.dart
 import 'dart:convert';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_constants.dart';
 
 class StorageService {
   final SharedPreferences _prefs;
+  final FlutterSecureStorage _secureStorage;
+  String? _cachedToken;
 
-  StorageService(this._prefs);
+  StorageService(this._prefs, this._secureStorage, [this._cachedToken]);
 
   static Future<StorageService> init() async {
     final prefs = await SharedPreferences.getInstance();
-    return StorageService(prefs);
+    const secureStorage = FlutterSecureStorage(
+      aOptions: AndroidOptions(
+        encryptedSharedPreferences: true,
+      ),
+    );
+
+    String? token;
+    try {
+      token = await secureStorage.read(key: AppConstants.tokenKey);
+      // Seamless one-time migration from legacy plain SharedPreferences
+      if (token == null || token.isEmpty) {
+        final legacy = prefs.getString(AppConstants.tokenKey);
+        if (legacy != null && legacy.isNotEmpty) {
+          token = legacy;
+          await secureStorage.write(key: AppConstants.tokenKey, value: legacy);
+          await prefs.remove(AppConstants.tokenKey);
+        }
+      }
+    } catch (_) {
+      token = prefs.getString(AppConstants.tokenKey);
+    }
+
+    return StorageService(prefs, secureStorage, token);
   }
 
-  // Token Management
+  // Token Management (Hardware-Backed Encrypted Keystore/Keychain)
   Future<bool> setToken(String token) async {
-    return await _prefs.setString(AppConstants.tokenKey, token);
+    _cachedToken = token;
+    try {
+      await _secureStorage.write(key: AppConstants.tokenKey, value: token);
+      await _prefs.remove(AppConstants.tokenKey);
+      return true;
+    } catch (_) {
+      return await _prefs.setString(AppConstants.tokenKey, token);
+    }
   }
 
   String? getToken() {
-    return _prefs.getString(AppConstants.tokenKey);
+    return _cachedToken;
   }
 
   Future<bool> clearToken() async {
+    _cachedToken = null;
+    try {
+      await _secureStorage.delete(key: AppConstants.tokenKey);
+    } catch (_) {}
     return await _prefs.remove(AppConstants.tokenKey);
   }
 
@@ -88,6 +124,10 @@ class StorageService {
   }
 
   Future<void> clearAll() async {
+    _cachedToken = null;
+    try {
+      await _secureStorage.deleteAll();
+    } catch (_) {}
     await _prefs.clear();
   }
 }

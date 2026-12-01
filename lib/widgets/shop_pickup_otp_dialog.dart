@@ -1,17 +1,20 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
+import '../models/order_item_manifest_model.dart';
 import 'live_camera_proof_card.dart';
 
 class ShopPickupOtpDialog extends StatefulWidget {
   final String orderNumber;
   final String shopName;
+  final List<OrderItemManifestModel> manifestItems;
   final Future<bool> Function(String otp, File? livePhoto) onVerify;
 
   const ShopPickupOtpDialog({
     super.key,
     required this.orderNumber,
     required this.shopName,
+    this.manifestItems = const [],
     required this.onVerify,
   });
 
@@ -118,6 +121,37 @@ class _ShopPickupOtpDialogState extends State<ShopPickupOtpDialog> {
                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, height: 1.4),
               ),
             ),
+            if (widget.manifestItems.any((i) => i.assignedSerials.isNotEmpty)) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryGold.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.primaryGold.withValues(alpha: 0.45)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'VERIFY PHYSICAL IMEI / SERIAL BEFORE ACCEPTING:',
+                      style: TextStyle(color: AppColors.primaryGold, fontSize: 10, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 4),
+                    ...widget.manifestItems.where((i) => i.assignedSerials.isNotEmpty).map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Text(
+                              '• ${item.productName}: ${item.assignedSerials.join(', ')}',
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
 
             // Live Camera Proof

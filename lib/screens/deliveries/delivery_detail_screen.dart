@@ -202,7 +202,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                       ),
                     ),
                     child: Text(
-                      isPickup ? 'READY FOR PICKUP' : (isDelivered ? 'DELIVERED' : (hasArrived ? 'AT DOORSTEP' : 'EN ROUTE')),
+                      isPickup ? 'COLLECT FROM AGENT' : (isDelivered ? 'DELIVERED' : (hasArrived ? 'AT DOORSTEP' : 'EN ROUTE')),
                       style: TextStyle(
                         color: isPickup
                             ? AppColors.primaryGold
@@ -230,7 +230,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
               phone: _current.shopPhone,
               icon: Icons.store,
               accentColor: AppColors.primaryGold,
-              pinLabel: isPickup ? 'Handover OTP: ${_current.pickupPin ?? "Ask Agent"}' : 'Handover Certified ✓',
+              pinLabel: isPickup ? 'Ask Agent for 6-Digit Handover OTP' : 'Handover Certified ✓',
             ),
             const SizedBox(height: 14),
 
